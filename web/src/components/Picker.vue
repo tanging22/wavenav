@@ -102,8 +102,6 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocClick))
 
 <style>
 /* 下拉弹层是不透明深底/白底，字色必须跟弹层走，不能继承页面上的 --text-main（那跟壁纸） */
-.picker-pop { background: #141b2f; }
-html:not(.dark) .picker-pop { background: #ffffff; border-color: rgba(15, 23, 42, 0.12); }
 .picker-opt { color: #e8eeff; }
 html:not(.dark) .picker-opt { color: #1e293b; }
 html:not(.dark) .picker-opt:hover { background: rgba(15, 23, 42, 0.06); }

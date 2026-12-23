@@ -5,44 +5,25 @@
 @layer base {
   :root {
     color-scheme: dark;
-    /* 页面底色：壁纸加载前的兜底 */
-    --page-bg: #0a0a0c;
     /* 卡片外观（设置里可调，applyTheme 会覆盖） */
     --card-opacity: 8;
-    --card-bg: rgba(255, 255, 255, 0.10);
+    --card-bg: rgba(255, 255, 255, 0.08);
     --card-border: rgba(255, 255, 255, 0.1);
-    --card-fg: rgba(255, 255, 255, 0.96);
-    --card-fg-muted: rgba(255, 255, 255, 0.60);
-    --card-radius: 22px;
+    --card-fg: rgba(255, 255, 255, 0.95);
+    --card-fg-muted: rgba(255, 255, 255, 0.55);
+    --card-radius: 18px;
     --card-blur: 0px;
-    /* 默认就是一层 Liquid Glass 磨砂；设置里把模糊拉到 >0 时才用用户值 */
-    --card-backdrop: blur(20px) saturate(180%);
     --panel-bg: #0f1117;
-    /* 搜索框单独一层深底：壁纸再亮再暗，白字和一言都读得清 */
-    /* 刻意不跟随主题：深浅主题共用同一个值 */
-    --search-bg: rgba(9, 13, 25, 0.46);
-    --search-hover-bg: rgba(9, 13, 25, 0.58);
-    --search-hover-border: rgba(255, 255, 255, 0.22);
-    --search-focus-bg: rgba(9, 13, 25, 0.66);
-    --search-focus-border: rgba(56, 189, 248, 0.6);
-    --search-focus-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12), 0 0 24px rgba(56, 189, 248, 0.18);
-    --search-placeholder-color: rgba(232, 238, 255, 0.74);
-    --search-placeholder-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-    /* Liquid Glass：卡片双色描边、顶部内高光、双层浮起阴影 */
+    /* Liquid Glass 叠层材质：仅用于设置抽屉、弹窗、下拉浮层，不作用于主页卡片 */
+    --glass-bg: rgba(16, 18, 26, 0.68);
     --glass-border-top: rgba(255, 255, 255, 0.22);
     --glass-border-bottom: rgba(0, 0, 0, 0.12);
     --glass-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.06);
-    --card-shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.16);
-    /* 顶栏圆形按钮 */
-    --icon-btn-border: rgba(255, 255, 255, 0.14);
-    --icon-btn-bg: rgba(255, 255, 255, 0.08);
-    --icon-btn-bg-hover: rgba(255, 255, 255, 0.18);
-    --icon-btn-color: rgb(226 232 240);
-    --icon-btn-color-hover: #fff;
-    --icon-btn-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.18);
-    --icon-btn-on-border: rgba(56, 189, 248, 0.6);
-    --icon-btn-on-bg: rgba(56, 189, 248, 0.18);
-    --icon-btn-on-color: rgb(186 230 253);
+    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 12px 32px rgba(0, 0, 0, 0.22);
+    --glass-radius: 22px;
+    /* 搜索框单独一层深底：壁纸再亮再暗，白字和一言都读得清 */
+    /* 刻意不跟随主题：深浅主题共用同一个值 */
+    --search-bg: rgba(9, 13, 25, 0.46);
     /* 页面文字（applyTheme 会按壁纸明暗覆盖） */
     --text-main: #e8eeff;
     --text-muted: rgba(232, 238, 255, 0.62);
@@ -52,22 +33,15 @@
      暗色壁纸请配深色模式，设置里有提示 */
   html:not(.dark) {
     color-scheme: light;
-    --page-bg: #f2f3f7;
-    --card-bg: rgba(255, 255, 255, 0.55);
     --card-border: rgba(15, 23, 42, 0.14);
     --card-fg: #1e293b;
     --card-fg-muted: rgba(30, 41, 59, 0.62);
     --panel-bg: #f7f8fa;
-    /* 浅色主题反向：上边暗、下边亮 */
+    --glass-bg: rgba(247, 248, 250, 0.78);
     --glass-border-top: rgba(0, 0, 0, 0.12);
     --glass-border-bottom: rgba(255, 255, 255, 0.72);
     --glass-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 0 rgba(0, 0, 0, 0.04);
-    --icon-btn-border: rgba(15, 23, 42, 0.1);
-    --icon-btn-bg: rgba(255, 255, 255, 0.6);
-    --icon-btn-bg-hover: rgba(255, 255, 255, 0.92);
-    --icon-btn-color: rgb(30 41 59);
-    --icon-btn-color-hover: rgb(15 23 42);
-    --icon-btn-shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.12);
+    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 12px 32px rgba(0, 0, 0, 0.16);
     --text-main: #1e293b;
     --text-muted: rgba(30, 41, 59, 0.72);
   }
@@ -87,11 +61,11 @@
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
       'Microsoft YaHei', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
-    background: var(--page-bg);
+    background: #0b1020;
     color: #e8eeff;
   }
   html:not(.dark) body {
-    background: var(--page-bg);
+    background: #eef2f8;
     color: #1e293b;
   }
   /* 滚动条：彻底隐藏（滚动靠滚轮/触摸/拖拽手势，不留任何视觉痕迹）。
@@ -109,6 +83,23 @@
 }
 
 @layer components {
+  /* 玻璃 / 卡片：统一走变量，磨砂由 --card-blur 控制（默认 0，不磨砂） */
+  .glass {
+    @apply border;
+    border-color: var(--card-border);
+    background-color: var(--card-bg);
+    border-radius: var(--card-radius);
+    -webkit-backdrop-filter: var(--card-backdrop, none);
+    backdrop-filter: var(--card-backdrop, none);
+  }
+  .card-hover {
+    @apply transition duration-150 hover:-translate-y-0.5 hover:shadow-card;
+    /* 磨砂：设置里把「磨砂」拉到 0 时 --card-backdrop 是 none，
+       不设 none 的话浏览器会白开一层合成，视频壁纸下掉帧 */
+    -webkit-backdrop-filter: var(--card-backdrop, none);
+    backdrop-filter: var(--card-backdrop, none);
+    overflow: hidden;
+  }
   .btn {
     @apply inline-flex items-center justify-center gap-1 rounded-xl px-3 py-2 text-sm font-medium transition
       disabled:cursor-not-allowed disabled:opacity-50;
@@ -148,28 +139,25 @@
   }
   /* 搜索框：固定一层深底，白字和一言都不怕壁纸亮暗 */
   .search-bar {
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
     transition: background 0.2s, border-color 0.2s;
   }
   /* 鼠标放上去先亮一点，让人知道这整条都能点 */
   .search-bar:hover {
-    background: var(--search-hover-bg);
-    border-color: var(--search-hover-border);
+    background: rgba(9, 13, 25, 0.58);
+    border-color: rgba(255, 255, 255, 0.22);
   }
   .search-bar:focus-within {
-    background: var(--search-focus-bg);
-    border-color: var(--search-focus-border);
-    /* 泛光开启时 box-shadow 由内联颜色驱动，聚焦光晕需要覆盖它 */
-    box-shadow: var(--search-focus-shadow) !important;
+    background: rgba(9, 13, 25, 0.66);
+    border-color: rgba(56, 189, 248, 0.6);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
   }
   /* 占位符里放的是一言原文，比普通输入提示更需要看得清 */
   .search-bar input::placeholder {
-    color: var(--search-placeholder-color);
+    color: rgba(232, 238, 255, 0.74);
     opacity: 1;
-    text-shadow: var(--search-placeholder-shadow);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   }
-  /* 不透明的浮层（抽屉、下拉、弹窗），保证内容不被壁纸干扰 */
+  /* 设置抽屉 / 面板的基础类；玻璃材质在文件末尾的叠层规则中统一应用 */
   .panel-solid {
     background-color: var(--panel-bg);
     border-color: var(--card-border);
@@ -195,35 +183,6 @@
   }
 }
 
-/* ---------- Liquid Glass 玻璃 / 卡片 ---------- */
-/* 双色描边用 background-clip: border-box 实现，不新增 DOM；::-webkit 前缀保证 Safari 也能透出壁纸 */
-.glass,
-.card-hover:not(.icon-tile) {
-  border: 1px solid transparent;
-  border-radius: var(--card-radius);
-  background-color: transparent;
-  background-image:
-    linear-gradient(var(--card-bg), var(--card-bg)),
-    linear-gradient(to bottom, var(--glass-border-top), var(--glass-border-bottom));
-  background-origin: padding-box, border-box;
-  background-clip: padding-box, border-box;
-  box-shadow: var(--glass-inner-highlight);
-  -webkit-backdrop-filter: var(--card-backdrop, blur(20px) saturate(180%));
-  backdrop-filter: var(--card-backdrop, blur(20px) saturate(180%));
-}
-.card-hover {
-  @apply transition duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.75;
-  overflow: hidden;
-}
-.card-hover:hover {
-  box-shadow: var(--glass-inner-highlight), var(--card-shadow-hover);
-}
-/* 按下时轻微回缩，让点击有实体反馈 */
-.card-hover:active {
-  transform: scale(0.98);
-  transition-duration: 80ms;
-}
-
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.18s ease;
@@ -235,9 +194,7 @@
 
 
 html:not(.dark) .panel-solid {
-  background: var(--panel-bg);
-  border-color: rgba(15, 23, 42, 0.1);
-  /* 面板是白底，里面的字必须跟白底走（--text-main 是跟着壁纸的，壁纸深它就是白字） */
+  /* 面板文字跟主题走（--text-main 跟着壁纸，壁纸深时会是白字，不能直接继承） */
   color: #1e293b;
 }
 .panel-solid .label,
@@ -252,8 +209,6 @@ html:not(.dark) .panel-solid {
   background: rgba(56, 189, 248, 0.15);
 }
 html.dark .panel-solid {
-  background: var(--panel-bg);
-  border-color: rgba(255, 255, 255, 0.1);
   color: #e8eeff;
 }
 html.dark .panel-solid .seg-btn.on {
@@ -278,6 +233,24 @@ select.field option {
 html:not(.dark) select.field option {
   background: var(--panel-bg);
   color: #1e293b;
+}
+
+/* ---------- Liquid Glass：设置抽屉 / 弹窗 / 下拉浮层 ---------- */
+/* 主页卡片仍使用 --card-* 与 .glass / .card-hover 的旧材质，这里只覆盖叠层 */
+.panel-solid,
+.picker-pop,
+.engine-menu {
+  border: 1px solid transparent;
+  border-radius: var(--glass-radius);
+  background-color: transparent;
+  background-image:
+    linear-gradient(var(--glass-bg), var(--glass-bg)),
+    linear-gradient(to bottom, var(--glass-border-top), var(--glass-border-bottom));
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: var(--glass-inner-highlight), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
 }
 
 /* 搜索框边框淡淡泛光（设置里可开关；颜色由 JS 按主机 CPU 动态注入，这里只留过渡与兜底） */

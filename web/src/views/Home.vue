@@ -423,36 +423,42 @@ async function logout() {
   width: var(--bar-icon, 34px);
   height: var(--bar-icon, 34px);
   border-radius: 9999px;
-  border: 1px solid var(--icon-btn-border);
-  background: var(--icon-btn-bg);
-  color: var(--icon-btn-color);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  transition: all 150ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgb(226 232 240);
+  backdrop-filter: none;
+  transition: all 0.18s ease;
 }
 .icon-btn :deep(svg) {
   width: calc(var(--bar-icon, 34px) * 0.5);
   height: calc(var(--bar-icon, 34px) * 0.5);
 }
 .icon-btn:hover {
-  background: var(--icon-btn-bg-hover);
-  color: var(--icon-btn-color-hover);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
   transform: translateY(-1px);
-  box-shadow: var(--icon-btn-shadow-hover);
 }
 .icon-btn.is-on {
-  border-color: var(--icon-btn-on-border);
-  background: var(--icon-btn-on-bg);
-  color: var(--icon-btn-on-color);
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(56, 189, 248, 0.18);
+  color: rgb(186 230 253);
+}
+html:not(.dark) .icon-btn {
+  border-color: rgba(15, 23, 42, 0.1);
+  background: rgba(255, 255, 255, 0.6);
+  color: rgb(30 41 59);
+}
+html:not(.dark) .icon-btn:hover {
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .content-in {
-  animation: contentIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: contentIn 0.35s ease both;
 }
 @keyframes contentIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
 }
 </style>

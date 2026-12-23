@@ -10,9 +10,6 @@ export const DEFAULT_BAR: BarStyle = {
   maxWidth: 0,
 }
 
-/** 卡片默认的 Liquid Glass 磨砂；设置里模糊为 0 时仍保留这层材质 */
-const DEFAULT_CARD_BACKDROP = 'blur(20px) saturate(180%)'
-
 /** IPv4 字符串转 32 位整数，非法返回 null */
 export function hexToRgba(hex: string, alpha: number): string {
   const m = /^#?([0-9a-f]{6})$/i.exec((hex || '').trim())
@@ -234,11 +231,8 @@ export function applyTheme(settings: Settings | null, preview = false) {
   const card = settings?.card ?? { opacity: 8, blur: 0, radius: 18, iconSize: 56, iconSpacing: 18, iconBg: '#ffffff', iconBgAlpha: 0, dotOffset: 8 }
   root.style.setProperty('--card-radius', `${card.radius ?? 18}px`)
   root.style.setProperty('--card-blur', `${card.blur ?? 0}px`)
-  // 模糊为 0 时也用默认磨砂；用户把模糊拉高才用用户值
-  root.style.setProperty(
-    '--card-backdrop',
-    (card.blur ?? 0) > 0 ? `blur(${card.blur}px)` : DEFAULT_CARD_BACKDROP,
-  )
+  // 0 就是不加滤镜：blur(0) 也会让浏览器开一层合成，视频壁纸下特别掉帧
+  root.style.setProperty('--card-backdrop', (card.blur ?? 0) > 0 ? `blur(${card.blur}px)` : 'none')
   // 「只显示图标」模式的尺寸与间距
   root.style.setProperty('--icon-size', `${card.iconSize ?? 56}px`)
   root.style.setProperty('--icon-spacing', `${card.iconSpacing ?? 18}px`)

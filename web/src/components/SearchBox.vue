@@ -182,10 +182,7 @@ const glowStyle = computed(() => {
 </template>
 
 <style scoped>
-/* 引擎菜单：不透明面板，不用磨砂，避免和卡片糊在一起。字色跟面板不跟壁纸 */
-.engine-menu {
-  background-color: var(--panel-bg);
-}
+/* 引擎菜单：玻璃材质由全局 .engine-menu 规则提供，字色跟面板不跟壁纸 */
 .engine-opt { color: #e8eeff; }
 html:not(.dark) .engine-opt { color: #1e293b; }
 html:not(.dark) .engine-opt:hover { background: rgba(15, 23, 42, 0.06); }
