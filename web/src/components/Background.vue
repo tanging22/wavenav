@@ -65,27 +65,36 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', syncPlay)
 </script>
 
 <template>
-  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#0b1020]">
-    <video
-      v-if="isVideo"
-      ref="videoEl"
-      :src="videoSrc"
-      class="h-full w-full object-cover"
-      :style="mediaStyle"
-      :autoplay="!freeze"
-      muted
-      loop
-      playsinline
-      preload="auto"
-      disable-picture-in-picture
-    />
-    <img v-else-if="isImage" :src="wp.src" class="h-full w-full object-cover" :style="mediaStyle" alt="" />
-    <template v-else>
-      <!-- 无壁纸时给一层淡淡的光晕，避免纯平 -->
-      <div
-        class="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(56,132,255,.28),transparent_55%),radial-gradient(circle_at_85%_80%,rgba(129,96,255,.24),transparent_55%)]"
+  <!--
+    壁纸不能一直用全屏 position:fixed。iOS 26 Safari 的 Liquid Glass 工具栏
+    只会透出文档内容正常画到屏幕边缘的部分，而全屏 fixed 层会被裁到可见
+    视口；视频铺不到工具栏下面时，露出的 body 深色背景就是图片上下那两条
+    黑边。这里默认仍用 fixed 兜底；新 Safari 用滚动驱动的绝对定位轨道让
+    壁纸回到文档流，再随滚动反向平移，视觉上依然锁定在视口里。
+  -->
+  <div class="wp-track pointer-events-none -z-10" aria-hidden="true">
+    <div class="wp-viewport">
+      <video
+        v-if="isVideo"
+        ref="videoEl"
+        :src="videoSrc"
+        class="h-full w-full object-cover"
+        :style="mediaStyle"
+        :autoplay="!freeze"
+        muted
+        loop
+        playsinline
+        preload="auto"
+        disable-picture-in-picture
       />
-    </template>
-    <div v-if="isVideo || isImage" class="absolute inset-0" :style="maskStyle" />
+      <img v-else-if="isImage" :src="wp.src" class="h-full w-full object-cover" :style="mediaStyle" alt="" />
+      <template v-else>
+        <!-- 无壁纸时给一层淡淡的光晕，避免纯平 -->
+        <div
+          class="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(56,132,255,.28),transparent_55%),radial-gradient(circle_at_85%_80%,rgba(129,96,255,.24),transparent_55%)]"
+        />
+      </template>
+      <div v-if="isVideo || isImage" class="absolute inset-0" :style="maskStyle" />
+    </div>
   </div>
 </template>

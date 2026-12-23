@@ -92,6 +92,41 @@
     -webkit-backdrop-filter: var(--card-backdrop, none);
     backdrop-filter: var(--card-backdrop, none);
   }
+  /*
+   * 壁纸轨道默认铺满视口并 fixed（旧浏览器兜底）。
+   * iOS 26 Safari 的 Liquid Glass 工具栏只透出文档内容正常画到边缘的
+   * 部分，而全屏 fixed 层会被裁到可见视口；壁纸盖不到工具栏下方时，
+   * 露出的 body 深色背景就成了上下黑边。因此当 Safari 支持滚动驱动
+   * 动画时，把轨道放回文档流、再用滚动进度反向平移，视觉上仍是固定
+   * 的壁纸，但它本身就是可以铺到工具栏下面的页面内容。
+   */
+  .wp-track {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background-color: #0b1020;
+  }
+  .wp-viewport {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  @supports (animation-timeline: scroll()) and (-webkit-touch-callout: none) {
+    .wp-track {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: max(0px, calc(100% - 100lvh));
+      overflow: visible;
+      background-color: transparent;
+      animation: wp-pin linear both;
+      animation-timeline: scroll(root block);
+      will-change: transform;
+    }
+    .wp-viewport {
+      inset: 0 0 auto 0;
+      height: 100lvh;
+    }
+  }
   .card-hover {
     @apply transition duration-150 hover:-translate-y-0.5 hover:shadow-card;
     /* 磨砂：设置里把「磨砂」拉到 0 时 --card-backdrop 是 none，
@@ -180,6 +215,12 @@
   }
   html:not(.dark) .hint {
     color: var(--text-main, #1e293b);
+  }
+}
+
+@keyframes wp-pin {
+  to {
+    transform: translateY(100%);
   }
 }
 
