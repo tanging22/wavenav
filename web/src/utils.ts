@@ -1,4 +1,17 @@
-import type { Greetings, ItemURL, Settings, TItem } from './types'
+import type { BarStyle, Greetings, ItemURL, Settings, TItem } from './types'
+
+/** 顶栏默认尺寸；未配置时 Home.vue 的 barCfg 直接引用它 */
+export const DEFAULT_BAR: BarStyle = {
+  fixed: true,
+  padX: 18,
+  padTop: 14,
+  iconSize: 34,
+  titleSize: 17,
+  maxWidth: 0,
+}
+
+/** 卡片默认的 Liquid Glass 磨砂；设置里模糊为 0 时仍保留这层材质 */
+const DEFAULT_CARD_BACKDROP = 'blur(20px) saturate(180%)'
 
 /** IPv4 字符串转 32 位整数，非法返回 null */
 export function hexToRgba(hex: string, alpha: number): string {
@@ -171,13 +184,18 @@ export function applyCustom(custom?: { css: string; js: string } | null) {
 
 /** 粗判壁纸图片亮不亮：加载小图取平均亮度，>60% 算亮。失败按"暗"算（深底白字最稳）。 */
 const brightCache = new Map<string, boolean>()
+const brightPending = new Set<string>()
 function wallpaperIsBright(src: string): boolean {
   if (!src) return false
   const cached = brightCache.get(src)
   if (cached !== undefined) return cached
+  // 同一张图正在加载时不重复起 Image，避免 applyTheme 递归回来又探一遍
+  if (brightPending.has(src)) return false
+  brightPending.add(src)
   const img = new Image()
   img.referrerPolicy = 'no-referrer'
   img.onload = () => {
+    brightPending.delete(src)
     try {
       const c = document.createElement('canvas')
       const scale = 32 / Math.max(img.width, img.height)
@@ -197,6 +215,9 @@ function wallpaperIsBright(src: string): boolean {
       /* 画布被污染（跨域）就保持暗底白字 */
     }
   }
+  img.onerror = () => {
+    brightPending.delete(src)
+  }
   img.src = src
   return false
 }
@@ -213,8 +234,11 @@ export function applyTheme(settings: Settings | null, preview = false) {
   const card = settings?.card ?? { opacity: 8, blur: 0, radius: 18, iconSize: 56, iconSpacing: 18, iconBg: '#ffffff', iconBgAlpha: 0, dotOffset: 8 }
   root.style.setProperty('--card-radius', `${card.radius ?? 18}px`)
   root.style.setProperty('--card-blur', `${card.blur ?? 0}px`)
-  // 0 就是不加滤镜：blur(0) 也会让浏览器开一层合成，视频壁纸下特别掉帧
-  root.style.setProperty('--card-backdrop', (card.blur ?? 0) > 0 ? `blur(${card.blur}px)` : 'none')
+  // 模糊为 0 时也用默认磨砂；用户把模糊拉高才用用户值
+  root.style.setProperty(
+    '--card-backdrop',
+    (card.blur ?? 0) > 0 ? `blur(${card.blur}px)` : DEFAULT_CARD_BACKDROP,
+  )
   // 「只显示图标」模式的尺寸与间距
   root.style.setProperty('--icon-size', `${card.iconSize ?? 56}px`)
   root.style.setProperty('--icon-spacing', `${card.iconSpacing ?? 18}px`)

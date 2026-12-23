@@ -128,7 +128,7 @@ export async function saveSettings(patch: Partial<Settings>, quiet = false) {
   }
 }
 
-let persistTimer: number | null = null
+let persistTimer: ReturnType<typeof setTimeout> | null = null
 
 /** 只改过本地状态（比如换了个搜索引擎）时，防抖只把「改动的那一个字段」写回后端。
  *  后端 updateSettings 已改为字段级合并：只传 {search}，不会冲掉别处（如 docker.socket）刚保存的值。 */
@@ -197,27 +197,38 @@ export function fallbackSettings(): Settings {
 
 let probeTimer: number | undefined
 
+/** 把任务按固定并发跑完：最多 limit 个 worker 轮流从队列里取任务 */
+export async function runWithConcurrency<T>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T) => void | Promise<void>,
+) {
+  const queue = [...items]
+  const workers = Array.from({ length: Math.min(limit, queue.length) }, async () => {
+    for (;;) {
+      const item = queue.shift()
+      if (item === undefined) return
+      await worker(item)
+    }
+  })
+  await Promise.all(workers)
+}
+
 /** 把当前所有卡片按目标地址探一遍，结果写进 state.latency（并发 4，别一下打几十个） */
 export async function probeAll() {
   const p = state.settings?.probe
   if (!p?.enabled) return
   const items = state.groups.flatMap((g) => g.items)
-  const queue = [...items]
   const timeout = p.timeout || 3000
-  const workers = Array.from({ length: Math.min(4, queue.length) }, async () => {
-    for (;;) {
-      const it = queue.shift()
-      if (!it) return
-      if (it.type && it.type !== 'link') {
-        // 容器/主机状态卡没有可探测地址，状态由 stats 循环提供
-        state.latency[it.id] = undefined
-        continue
-      }
-      const u = pickURL(it, state.lanAccess)
-      state.latency[it.id] = u?.url ? await probeLatency(u.url, timeout) : null
+  await runWithConcurrency(items, 4, async (it) => {
+    if (it.type && it.type !== 'link') {
+      // 容器/主机状态卡没有可探测地址，状态由 stats 循环提供
+      state.latency[it.id] = undefined
+      return
     }
+    const u = pickURL(it, state.lanAccess)
+    state.latency[it.id] = u?.url ? await probeLatency(u.url, timeout) : null
   })
-  await Promise.all(workers)
 }
 
 let statsTimer: ReturnType<typeof setInterval> | undefined

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Sortable from 'sortablejs'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { api } from '../api'
+import { api, ApiError } from '../api'
 import {
   fail,
   fallbackSettings,
@@ -18,7 +18,8 @@ import {
   stopStatsLoop,
   toast,
 } from '../store'
-import { applyTheme, footerMarkup } from '../utils'
+import { applyTheme, DEFAULT_BAR, footerMarkup } from '../utils'
+import type { PageStyle } from '../types'
 import Background from '../components/Background.vue'
 import Clock from '../components/Clock.vue'
 import SearchBox from '../components/SearchBox.vue'
@@ -39,9 +40,7 @@ const footerHtml = computed(() => footerMarkup(state.settings))
 
 // 主页内容区四边留白都可调，锁屏不受影响
 // 顶栏自己贴窗口边，跟「主页留白」各管各的
-const barCfg = computed(
-  () => state.settings?.bar ?? { fixed: true, padX: 18, padTop: 14, iconSize: 34, titleSize: 17, maxWidth: 0 },
-)
+const barCfg = computed(() => state.settings?.bar ?? DEFAULT_BAR)
 // 搜索框：公开（未登录）时默认也显示，除非在设置里关掉「公开显示」
 const showSearch = computed(() => {
   const s = state.settings?.search
@@ -65,12 +64,15 @@ const barStyle = computed(() => {
 })
 // 固定顶栏之后，内容区得往下让出它的高度
 // 补的高度就是顶栏内容本身那一行，主页自己的 paddingTop 仍然生效
-const barSpacer = computed(() =>
-  barCfg.value.fixed ? { height: `${barCfg.value.padTop + barCfg.value.iconSize + 6}px` } : {},
-)
+const barSpacer = computed(() => {
+  if (!barCfg.value.fixed) return {}
+  const titleLineHeight = barCfg.value.titleSize * 1.5
+  const contentHeight = Math.max(barCfg.value.iconSize, titleLineHeight)
+  return { height: `${barCfg.value.padTop + contentHeight + 4}px` }
+})
 
-const pageStyle = computed(() => {
-  const p = state.settings?.page
+/** 把主页留白配置翻成 style 对象，computed 只负责读取响应式状态 */
+function buildPageStyle(p: PageStyle | undefined): Record<string, string> {
   if (!p) return {}
   return {
     paddingLeft: `${p.padX}px`,
@@ -79,7 +81,9 @@ const pageStyle = computed(() => {
     paddingBottom: `${p.padBottom}px`,
     maxWidth: `${p.maxWidth}px`,
   }
-})
+}
+
+const pageStyle = computed(() => buildPageStyle(state.settings?.page))
 
 let bootRetries = 0
 
@@ -105,8 +109,8 @@ async function boot() {
     void initGroupsSortable()
   } catch (e) {
     // 后端刚好在重启（网络失败）时别把页面钉死在默认壳上：3s 后自动重拉，最多 3 次
-    const msg = String((e as Error)?.message || e)
-    if (!msg.includes('401') && bootRetries < 3) {
+    const unauthorized = e instanceof ApiError && e.status === 401
+    if (!unauthorized && bootRetries < 3) {
       bootRetries++
       pendingRetry = true
       window.setTimeout(() => void boot(), 3000)
@@ -419,42 +423,36 @@ async function logout() {
   width: var(--bar-icon, 34px);
   height: var(--bar-icon, 34px);
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgb(226 232 240);
-  backdrop-filter: none;
-  transition: all 0.18s ease;
+  border: 1px solid var(--icon-btn-border);
+  background: var(--icon-btn-bg);
+  color: var(--icon-btn-color);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: all 150ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .icon-btn :deep(svg) {
   width: calc(var(--bar-icon, 34px) * 0.5);
   height: calc(var(--bar-icon, 34px) * 0.5);
 }
 .icon-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: var(--icon-btn-bg-hover);
+  color: var(--icon-btn-color-hover);
   transform: translateY(-1px);
+  box-shadow: var(--icon-btn-shadow-hover);
 }
 .icon-btn.is-on {
-  border-color: rgba(56, 189, 248, 0.6);
-  background: rgba(56, 189, 248, 0.18);
-  color: rgb(186 230 253);
-}
-html:not(.dark) .icon-btn {
-  border-color: rgba(15, 23, 42, 0.1);
-  background: rgba(255, 255, 255, 0.6);
-  color: rgb(30 41 59);
-}
-html:not(.dark) .icon-btn:hover {
-  background: rgba(255, 255, 255, 0.92);
+  border-color: var(--icon-btn-on-border);
+  background: var(--icon-btn-on-bg);
+  color: var(--icon-btn-on-color);
 }
 
 .content-in {
-  animation: contentIn 0.55s ease both;
+  animation: contentIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 @keyframes contentIn {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
 }
 </style>

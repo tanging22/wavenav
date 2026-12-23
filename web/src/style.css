@@ -5,36 +5,69 @@
 @layer base {
   :root {
     color-scheme: dark;
+    /* 页面底色：壁纸加载前的兜底 */
+    --page-bg: #0a0a0c;
     /* 卡片外观（设置里可调，applyTheme 会覆盖） */
     --card-opacity: 8;
-    --card-bg: rgba(255, 255, 255, 0.08);
+    --card-bg: rgba(255, 255, 255, 0.10);
     --card-border: rgba(255, 255, 255, 0.1);
-    --card-fg: rgba(255, 255, 255, 0.95);
-    --card-fg-muted: rgba(255, 255, 255, 0.55);
-    --card-radius: 18px;
+    --card-fg: rgba(255, 255, 255, 0.96);
+    --card-fg-muted: rgba(255, 255, 255, 0.60);
+    --card-radius: 22px;
     --card-blur: 0px;
-    --panel-bg: #141b2f;
-  /* 搜索框单独一层深底：壁纸再亮再暗，白字和一言都读得清 */
-  --search-bg: rgba(9, 13, 25, 0.46);
+    /* 默认就是一层 Liquid Glass 磨砂；设置里把模糊拉到 >0 时才用用户值 */
+    --card-backdrop: blur(20px) saturate(180%);
+    --panel-bg: #0f1117;
+    /* 搜索框单独一层深底：壁纸再亮再暗，白字和一言都读得清 */
+    /* 刻意不跟随主题：深浅主题共用同一个值 */
+    --search-bg: rgba(9, 13, 25, 0.46);
+    --search-hover-bg: rgba(9, 13, 25, 0.58);
+    --search-hover-border: rgba(255, 255, 255, 0.22);
+    --search-focus-bg: rgba(9, 13, 25, 0.66);
+    --search-focus-border: rgba(56, 189, 248, 0.6);
+    --search-focus-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12), 0 0 24px rgba(56, 189, 248, 0.18);
+    --search-placeholder-color: rgba(232, 238, 255, 0.74);
+    --search-placeholder-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    /* Liquid Glass：卡片双色描边、顶部内高光、双层浮起阴影 */
+    --glass-border-top: rgba(255, 255, 255, 0.22);
+    --glass-border-bottom: rgba(0, 0, 0, 0.12);
+    --glass-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+    --card-shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.16);
+    /* 顶栏圆形按钮 */
+    --icon-btn-border: rgba(255, 255, 255, 0.14);
+    --icon-btn-bg: rgba(255, 255, 255, 0.08);
+    --icon-btn-bg-hover: rgba(255, 255, 255, 0.18);
+    --icon-btn-color: rgb(226 232 240);
+    --icon-btn-color-hover: #fff;
+    --icon-btn-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.18);
+    --icon-btn-on-border: rgba(56, 189, 248, 0.6);
+    --icon-btn-on-bg: rgba(56, 189, 248, 0.18);
+    --icon-btn-on-color: rgb(186 230 253);
+    /* 页面文字（applyTheme 会按壁纸明暗覆盖） */
+    --text-main: #e8eeff;
+    --text-muted: rgba(232, 238, 255, 0.62);
   }
 
   /* 浅色主题：真的浅。浅色适合亮色壁纸 / 无壁纸；
      暗色壁纸请配深色模式，设置里有提示 */
   html:not(.dark) {
     color-scheme: light;
-    --card-opacity: 8;
-    --card-bg: rgba(255, 255, 255, 0.08);
+    --page-bg: #f2f3f7;
+    --card-bg: rgba(255, 255, 255, 0.55);
     --card-border: rgba(15, 23, 42, 0.14);
     --card-fg: #1e293b;
     --card-fg-muted: rgba(30, 41, 59, 0.62);
-    --panel-bg: #ffffff;
-    --search-bg: rgba(9, 13, 25, 0.46);
-  }
-  :root {
-    --text-main: #e8eeff;
-    --text-muted: rgba(232, 238, 255, 0.62);
-  }
-  html:not(.dark) {
+    --panel-bg: #f7f8fa;
+    /* 浅色主题反向：上边暗、下边亮 */
+    --glass-border-top: rgba(0, 0, 0, 0.12);
+    --glass-border-bottom: rgba(255, 255, 255, 0.72);
+    --glass-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+    --icon-btn-border: rgba(15, 23, 42, 0.1);
+    --icon-btn-bg: rgba(255, 255, 255, 0.6);
+    --icon-btn-bg-hover: rgba(255, 255, 255, 0.92);
+    --icon-btn-color: rgb(30 41 59);
+    --icon-btn-color-hover: rgb(15 23 42);
+    --icon-btn-shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.12);
     --text-main: #1e293b;
     --text-muted: rgba(30, 41, 59, 0.72);
   }
@@ -54,11 +87,11 @@
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
       'Microsoft YaHei', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
-    background: #0b1020;
+    background: var(--page-bg);
     color: #e8eeff;
   }
   html:not(.dark) body {
-    background: #eef2f8;
+    background: var(--page-bg);
     color: #1e293b;
   }
   /* 滚动条：彻底隐藏（滚动靠滚轮/触摸/拖拽手势，不留任何视觉痕迹）。
@@ -76,23 +109,6 @@
 }
 
 @layer components {
-  /* 玻璃 / 卡片：统一走变量，磨砂由 --card-blur 控制（默认 0，不磨砂） */
-  .glass {
-    @apply border;
-    border-color: var(--card-border);
-    background-color: var(--card-bg);
-    border-radius: var(--card-radius);
-    -webkit-backdrop-filter: var(--card-backdrop, none);
-    backdrop-filter: var(--card-backdrop, none);
-  }
-  .card-hover {
-    @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-card;
-    /* 磨砂：设置里把「磨砂」拉到 0 时 --card-backdrop 是 none，
-       不设 none 的话浏览器会白开一层合成，视频壁纸下掉帧 */
-    -webkit-backdrop-filter: var(--card-backdrop, none);
-    backdrop-filter: var(--card-backdrop, none);
-    overflow: hidden;
-  }
   .btn {
     @apply inline-flex items-center justify-center gap-1 rounded-xl px-3 py-2 text-sm font-medium transition
       disabled:cursor-not-allowed disabled:opacity-50;
@@ -116,40 +132,42 @@
     @apply border-black/10 bg-white/80 text-slate-900 placeholder:text-slate-400 focus:bg-white;
     color: var(--text-main, #1e293b);
   }
+  /* .field-label 复用 .label 的基础样式，只保留 text-align 与 line-height 两处差异 */
+  .label,
   .field-label {
-  font-size: 12px;
-  line-height: 1;
-  color: var(--text-muted);
-  text-align: center;
-  user-select: none;
-}
-
-.label {
     @apply mb-1.5 block text-xs font-medium;
     color: var(--text-main, rgba(203, 213, 225, 0.9));
   }
-  html:not(.dark) .label {
+  html:not(.dark) .label,
+  html:not(.dark) .field-label {
     color: var(--text-main, #475569);
+  }
+  .field-label {
+    text-align: center;
+    line-height: 1;
   }
   /* 搜索框：固定一层深底，白字和一言都不怕壁纸亮暗 */
   .search-bar {
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
     transition: background 0.2s, border-color 0.2s;
   }
   /* 鼠标放上去先亮一点，让人知道这整条都能点 */
   .search-bar:hover {
-    background: rgba(9, 13, 25, 0.58);
-    border-color: rgba(255, 255, 255, 0.22);
+    background: var(--search-hover-bg);
+    border-color: var(--search-hover-border);
   }
   .search-bar:focus-within {
-    background: rgba(9, 13, 25, 0.66);
-    border-color: rgba(56, 189, 248, 0.6);
-    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+    background: var(--search-focus-bg);
+    border-color: var(--search-focus-border);
+    /* 泛光开启时 box-shadow 由内联颜色驱动，聚焦光晕需要覆盖它 */
+    box-shadow: var(--search-focus-shadow) !important;
   }
   /* 占位符里放的是一言原文，比普通输入提示更需要看得清 */
   .search-bar input::placeholder {
-    color: rgba(232, 238, 255, 0.74);
+    color: var(--search-placeholder-color);
     opacity: 1;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    text-shadow: var(--search-placeholder-shadow);
   }
   /* 不透明的浮层（抽屉、下拉、弹窗），保证内容不被壁纸干扰 */
   .panel-solid {
@@ -177,6 +195,35 @@
   }
 }
 
+/* ---------- Liquid Glass 玻璃 / 卡片 ---------- */
+/* 双色描边用 background-clip: border-box 实现，不新增 DOM；::-webkit 前缀保证 Safari 也能透出壁纸 */
+.glass,
+.card-hover:not(.icon-tile) {
+  border: 1px solid transparent;
+  border-radius: var(--card-radius);
+  background-color: transparent;
+  background-image:
+    linear-gradient(var(--card-bg), var(--card-bg)),
+    linear-gradient(to bottom, var(--glass-border-top), var(--glass-border-bottom));
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: var(--glass-inner-highlight);
+  -webkit-backdrop-filter: var(--card-backdrop, blur(20px) saturate(180%));
+  backdrop-filter: var(--card-backdrop, blur(20px) saturate(180%));
+}
+.card-hover {
+  @apply transition duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.75;
+  overflow: hidden;
+}
+.card-hover:hover {
+  box-shadow: var(--glass-inner-highlight), var(--card-shadow-hover);
+}
+/* 按下时轻微回缩，让点击有实体反馈 */
+.card-hover:active {
+  transform: scale(0.98);
+  transition-duration: 80ms;
+}
+
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.18s ease;
@@ -188,7 +235,7 @@
 
 
 html:not(.dark) .panel-solid {
-  background: #ffffff;
+  background: var(--panel-bg);
   border-color: rgba(15, 23, 42, 0.1);
   /* 面板是白底，里面的字必须跟白底走（--text-main 是跟着壁纸的，壁纸深它就是白字） */
   color: #1e293b;
@@ -205,7 +252,7 @@ html:not(.dark) .panel-solid {
   background: rgba(56, 189, 248, 0.15);
 }
 html.dark .panel-solid {
-  background: #141b2f;
+  background: var(--panel-bg);
   border-color: rgba(255, 255, 255, 0.1);
   color: #e8eeff;
 }
@@ -225,11 +272,11 @@ html:not(.dark) select.field {
   background-color: rgba(255, 255, 255, 0.85);
 }
 select.field option {
-  background: #141b2f;
+  background: var(--panel-bg);
   color: #e8eeff;
 }
 html:not(.dark) select.field option {
-  background: #ffffff;
+  background: var(--panel-bg);
   color: #1e293b;
 }
 
@@ -252,4 +299,13 @@ html:not(.dark) select.field option {
   pointer-events: none;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
   transform: rotate(0.6deg);
+}
+
+/* 动效降级：系统开启"减少动态效果"时，所有动画/过渡立即完成 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

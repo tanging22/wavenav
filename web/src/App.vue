@@ -4,6 +4,7 @@ import { state } from './store'
 
 <template>
   <RouterView v-slot="{ Component }">
+    <!-- 当前单路由，Transition 实际不触发，保留以备未来加路由 -->
     <Transition name="fade" mode="out-in">
       <component :is="Component" />
     </Transition>

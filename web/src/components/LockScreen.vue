@@ -6,6 +6,9 @@ import type { LockAnimation } from '../types'
 
 const emit = defineEmits<{ (e: 'done'): void }>()
 
+/** 解锁退出动画时长；与 style 中 6 个 .lock-out-* 保持一致 */
+const UNLOCK_ANIMATION_MS = 400
+
 const lock = computed(() => state.settings?.lock)
 const animation = computed<LockAnimation>(() => lock.value?.animation ?? 'slide')
 const trigger = computed(() => lock.value?.trigger ?? 'both')
@@ -83,8 +86,7 @@ const rootEl = ref<HTMLElement>()
 function unlock() {
   if (leaving.value) return
   leaving.value = true
-  const ms = animation.value === 'blur' ? 620 : 560
-  leavingTimer = window.setTimeout(() => emit('done'), ms)
+  leavingTimer = window.setTimeout(() => emit('done'), UNLOCK_ANIMATION_MS)
 }
 
 function onKey(e: KeyboardEvent) {
@@ -177,7 +179,7 @@ html:not(.dark) .lock-root {
 
 /* ---- 出场动画：一次只挂一个 class ---- */
 .lock-out-fade {
-  animation: lockFade 0.5s ease forwards;
+  animation: lockFade 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 @keyframes lockFade {
   to {
@@ -186,7 +188,7 @@ html:not(.dark) .lock-root {
 }
 
 .lock-out-slide {
-  animation: lockSlide 0.56s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: lockSlide 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 @keyframes lockSlide {
   to {
@@ -196,7 +198,7 @@ html:not(.dark) .lock-root {
 }
 
 .lock-out-zoom {
-  animation: lockZoom 0.56s ease forwards;
+  animation: lockZoom 400ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 @keyframes lockZoom {
   to {
@@ -206,7 +208,7 @@ html:not(.dark) .lock-root {
 }
 
 .lock-out-blur {
-  animation: lockBlur 0.62s ease forwards;
+  animation: lockBlur 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 @keyframes lockBlur {
   to {
@@ -217,7 +219,7 @@ html:not(.dark) .lock-root {
 }
 
 .lock-out-curtain {
-  animation: lockCurtain 0.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation: lockCurtain 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 @keyframes lockCurtain {
   to {
@@ -228,7 +230,7 @@ html:not(.dark) .lock-root {
 
 .lock-out-flip {
   transform-origin: center top;
-  animation: lockFlip 0.6s ease forwards;
+  animation: lockFlip 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 @keyframes lockFlip {
   to {
